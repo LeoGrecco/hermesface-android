@@ -4,6 +4,7 @@ import android.Manifest;
 import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.media.AudioManager;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -50,6 +51,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     private int retries;
     private int listenToken;
     private boolean paused;
+    private AudioManager audioManager;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -77,6 +79,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
             requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, MIC_REQUEST);
         }
 
+        audioManager = (AudioManager) getSystemService(AUDIO_SERVICE);
     }
 
     private void initTts() {
@@ -177,6 +180,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
         intent.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
         intent.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
 
+        muteBeeps();
         try {
             recognizer.startListening(intent);
         } catch (Exception e) {
@@ -219,6 +223,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
 
     @Override
     public void onResults(Bundle results) {
+        unmuteBeeps();
         listening = false;
         String text = firstResult(results);
         if (text != null && !text.isEmpty()) {
@@ -232,6 +237,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
 
     @Override
     public void onError(int error) {
+        unmuteBeeps();
         listening = false;
         switch (error) {
             case SpeechRecognizer.ERROR_NO_MATCH:
@@ -345,6 +351,7 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
     protected void onPause() {
         super.onPause();
         paused = true;
+        unmuteBeeps();
         if (recognizer != null) {
             try {
                 recognizer.cancel();
@@ -385,5 +392,20 @@ public class MainActivity extends Activity implements TextToSpeech.OnInitListene
             }
         }
         super.onDestroy();
+        unmuteBeeps();
+    }
+
+    private void muteBeeps() {
+        if (audioManager == null) return;
+        audioManager.setStreamMute(AudioManager.STREAM_MUSIC, true);
+        audioManager.setStreamMute(AudioManager.STREAM_SYSTEM, true);
+        audioManager.setStreamMute(AudioManager.STREAM_NOTIFICATION, true);
+    }
+
+    private void unmuteBeeps() {
+        if (audioManager == null) return;
+        audioManager.setStreamMute(AudioManager.STREAM_MUSIC, false);
+        audioManager.setStreamMute(AudioManager.STREAM_SYSTEM, false);
+        audioManager.setStreamMute(AudioManager.STREAM_NOTIFICATION, false);
     }
 }
