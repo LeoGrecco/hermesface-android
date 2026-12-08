@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Hermesface</string>
+    <string name="mic_denied">Ative o microfone para conversar.</string>
+    <string name="tts_unavailable">Fala indisponível no dispositivo.</string>
+    <string name="asr_unavailable">Reconhecimento de voz indisponível.</string>
+    <string name="asr_language">Idioma pt-BR não disponível.</string>
+</resources>

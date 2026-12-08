@@ -1,0 +1,45 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.hermesface.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.hermesface.app"
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName "1.0"
+    }
+
+    buildTypes {
+        debug { minifyEnabled false }
+        release { minifyEnabled false }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+}
+
+def localProps = new Properties()
+def localFile = rootProject.file('local.properties')
+if (localFile.exists()) {
+    localFile.withReader('UTF-8') { localProps.load(it) }
+}
+def bridgeUrl = localProps.getProperty('bridgeUrl') ?: "http://192.168.88.127:8766/api/chat"
+def bridgeToken = localProps.getProperty('bridgeToken') ?: ""
+if (bridgeToken.isEmpty()) {
+    throw new GradleException("Defina bridgeToken em local.properties. Ex.: bridgeToken=CODIGO")
+}
+
+def q = { String s -> '"' + s.replace('\\', '\\\\').replace('"', '\\"') + '"' }
+android.defaultConfig.buildConfigField "String", "BRIDGE_URL", q(bridgeUrl)
+android.defaultConfig.buildConfigField "String", "BRIDGE_TOKEN", q(bridgeToken)
